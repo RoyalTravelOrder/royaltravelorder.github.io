@@ -5863,6 +5863,16 @@ load(); setInterval(load,60000);
 .jr-chip{display:inline-block;color:#fff;border-radius:99px;padding:2px 10px;font-size:11.5px;font-weight:800;margin-right:5px}
 .jr-stats{display:flex;gap:7px;margin:10px 0}.jr-stat{flex:1;background:#f1f5f9;border-radius:12px;padding:8px 4px;text-align:center;font-size:11px;color:#64748b}.jr-stat b{display:block;font-size:19px;color:#0f172a}
 @media(max-width:820px){#jr-panel{top:auto;bottom:56px;right:8px;left:8px;width:auto;max-height:42%}}
+/* v5: 复用原两层楼场景进部门，标签可点，旧弹窗禁用 */
+.name{pointer-events:auto!important;cursor:pointer}
+.face,.hot{cursor:pointer}
+#jack-detail{display:none!important}
+#jr-top.jr-fixed{position:fixed;top:64px;left:245px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:80}
+#jr-panel.jr-fixed{position:fixed;top:118px;right:16px;z-index:80}
+#jr-hint.jr-fixed{position:fixed;z-index:80}
+.pin.jr-dim{opacity:.12!important;filter:grayscale(.7)}
+.pin.jr-dim .name{display:none!important}
+
 </style>
 <div id="jack-room">
  <div id="jr-top"><div id="jr-crumb">两层楼</div><button id="jr-back">← 返回两层楼</button></div>
@@ -5993,47 +6003,70 @@ function addLabel(obj,entry,dept,yOff=1.95){
  labels.push({el,obj,yOff});return el;
 }
 function clearScene(){labels.forEach(l=>l.el.remove());labels=[];clickables=[];walkers=[]}
-function openRoom(dept){
- if(!ledger)return;curDept=dept;curPerson=null;level="room";clearScene();
- const root=shell(dept,dept.name+" 办公室");
- const members=dept.members.map(id=>ledger.entries.find(e=>e.project===id)).filter(Boolean);
- // desks: lower floor left/centre, upper floor for overflow — like original house
- const spots=[[-5.4,0,1.5],[-3.1,3.71,-1.1],[-.8,0,1.5],[-5.4,3.71,-1.1],[-3.1,0,1.5],[-.8,3.71,-1.1]];
- members.forEach((e,i)=>{
-   const idx=Object.keys(NAMES).indexOf(e.project);
-   if(e.status==="done"||e.status==="idle"||e.status==="paused"){
-     const c=character(root,4.3+(i%2)*1.5,.62,-.35,FUR[idx%FUR.length],e.status,0);
-     c.traverse(o=>o.userData.entry=e);clickables.push(c);addLabel(c,e,dept,2.0);walkers.push({g:c,x0:3.6,x1:6.2,ph:i*1.7,sofa:true});
+
+// v5: 不自建场景。进部门 = 原两层楼场景只留该部门人物工位，其余淡出；点人 = 只留他+任务面板
+function pinProject(pin){
+ if(pin.dataset.project)return pin.dataset.project;
+ const t=pin.textContent||"";
+ let id=Object.keys(NAMES).find(k=>t.includes(NAMES[k]));
+ if(!id){const d=DEPTS.find(x=>t.includes(x.name+"负责人"));if(d)id=d.members.find(m=>Object.values(HEADS_MAP).includes(d.name)&&NAMES[m]&&t.includes(d.name))||d.members[0];}
+ if(id)pin.dataset.project=id;
+ return id||null;
+}
+const HEADS_MAP={"711发布":"711部门","邮件推广":"TDAC宣传部门","物流主页":"Facebook部门","认知文章":"增长学习"};
+function moveChrome(){
+ ["jr-top","jr-panel","jr-hint"].forEach(id=>{const el=$(id);if(el&&el.parentElement!==document.body){document.body.appendChild(el);el.classList.add("jr-fixed")}});
+}
+function applyMode(){
+ moveChrome();
+ const inDept=level==="room"&&curDept, inPerson=level==="person"&&curPerson;
+ document.querySelectorAll(".pin").forEach(pin=>{
+   const id=pinProject(pin); if(!id)return;
+   const nameEl=pin.querySelector(".name");
+   if(inDept||inPerson){
+     const show=inPerson? id===curPerson.project : curDept.members.includes(id);
+     pin.classList.toggle("jr-dim",!show);
+     if(show&&nameEl){
+       const e=ledger&&ledger.entries.find(x=>x.project===id);
+       const dn=e?(e.done||[]).length:0,t=e?dn+(e.todo||[]).length:0;
+       const label=NAMES[id]+"负责人";
+       if(nameEl.dataset.jrLabel!==label+dn+"/"+t){
+         nameEl.dataset.jrLabel=label+dn+"/"+t;nameEl.dataset.dept=curDept.name;nameEl.dataset.project=id;
+         nameEl.classList.remove("jr-hide");
+         nameEl.innerHTML=`<i style="background:${e&&e.status==="blocked"?"#ef4444":curDept.color}"></i>${label}<span class="prog">${dn}/${t}</span>`;
+       }
+     }
    }else{
-     const[x,y,z]=spots[i%spots.length];desk(root,x,y,z,0,[0x7dd3fc,0xfda4af,0x86efac,0xfcd34d][i%4]);
-     const c=character(root,x,y,z+.78,FUR[idx%FUR.length],e.status,Math.PI);
-     c.rotation.y=Math.PI;c.traverse(o=>o.userData.entry=e);clickables.push(c);addLabel(c,e,dept,2.05);
+     pin.classList.remove("jr-dim");
    }
  });
- board(root,-6.1,4.85,-.6,2.9,1.85,dept.name,members.map(e=>`${e.status==="done"?"✓":"○"} ${NAMES[e.project]} ${(e.done||[]).length}/${(e.done||[]).length+(e.todo||[]).length}`),dept.color);
- $("jr-crumb").textContent="🏠 两层楼 → 🚪 "+dept.name+" 房间";
+ const top=$("jr-top"),hint=$("jr-hint");
+ if(top)top.style.display=(inDept||inPerson)?"flex":"none";
+ if(hint)hint.style.display=(inDept||inPerson)?"block":"none";
+ if(!inPerson){const pn=$("jr-panel");if(pn)pn.style.display="none"}
+ const det=document.getElementById("jack-detail");if(det)det.style.display="none";
+}
+setInterval(applyMode,700);
+function openRoom(dept){
+ if(!ledger)return;curDept=dept;curPerson=null;level="room";
+ $("jack-room").style.display="none";cancelAnimationFrame(raf);
+ $("jr-crumb").textContent="🏠 两层楼 → 🚪 "+dept.name+" 办公室（原场景，只留本部门工位）";
  $("jr-back").textContent="← 返回两层楼";
- $("jr-hint").textContent="点负责人进他的工作间 · 工作中坐工位 · 完成去右下娱乐区沙发 · 卡住红色举手";
- $("jr-panel").style.display="none";show();
+ $("jr-hint").textContent=dept.name+"："+dept.members.map(m=>NAMES[m]).join(" · ")+" —— 点小人/标签看他的今日任务 · 其余部门已淡出";
+ $("jr-panel").style.display="none";
+ applyMode();
  location.hash=dept.name;
 }
 function openPerson(entry,dept){
- curPerson=entry;level="person";clearScene();
- const root=shell(dept,NAMES[entry.project]+" 工作间");
- const idx=Object.keys(NAMES).indexOf(entry.project);
- desk(root,-1.6,0,1.5,0,0x7dd3fc);desk(root,-1.6,3.71,-1.1,0,0xfcd34d);
- const c=character(root,-1.6,0,2.35,FUR[idx%FUR.length],entry.status==="done"?"idle":entry.status,Math.PI);
- addLabel(c,entry,dept,2.05);
- const lines=[...(entry.done||[]).map(s=>"✓ "+s),...(entry.todo||[]).map(s=>"○ "+s)];
- board(root,-5.2,1.75,.2,4.2,2.6,NAMES[entry.project]+" 今日任务",lines.length?lines:["○ 暂无"],dept.color);
- board(root,3.6,5.35,-2.2,3.6,2.1,dept.name,[`○ 当前：${entry.title||""}`],dept.color);
- plant(root,2.6,3.71,-.2,1.1);
- $("jr-crumb").textContent="🏠 两层楼 → 🚪 "+dept.name+" → 👤 "+NAMES[entry.project]+" 工作间";
- $("jr-back").textContent="← 返回"+dept.name+"房间";
- $("jr-hint").textContent="右侧是今日总任务 / 已完成 / 剩余，点返回回部门房间";
+ curDept=dept;curPerson=entry;level="person";
+ $("jack-room").style.display="none";cancelAnimationFrame(raf);
+ $("jr-crumb").textContent="🏠 两层楼 → 🚪 "+dept.name+" → 👤 "+NAMES[entry.project]+"负责人";
+ $("jr-back").textContent="← 返回"+dept.name+"办公室";
+ $("jr-hint").textContent="原场景只留 "+NAMES[entry.project]+" 工位，右侧是今日总任务 / 已完成 / 剩余";
  const dn=(entry.done||[]).length,todo=(entry.todo||[]).length,t=dn+todo,[st,sc]=ST[entry.status]||[entry.status,"#64748b"];
  $("jr-panel").innerHTML=`<span class="jr-chip" style="background:${dept.color}">${dept.name}</span><span class="jr-chip" style="background:${sc}">${st}</span><h2>${NAMES[entry.project]}负责人</h2><div>当前：${esc(entry.title||"")}</div><div class="jr-stats"><div class="jr-stat"><b>${t}</b>今日总任务</div><div class="jr-stat"><b style="color:#16a34a">${dn}</b>✅已完成</div><div class="jr-stat"><b style="color:#d97706">${todo}</b>⏳剩余</div><div class="jr-stat"><b>${t?Math.round(dn/t*100):0}%</b>进度</div></div><h3>✅ 已完成（${dn}）</h3><ul>${(entry.done||[]).map(s=>`<li>✅ ${esc(s)}</li>`).join("")||"<li>暂无</li>"}</ul><h3>⏳ 剩余（${todo}）</h3><ul>${(entry.todo||[]).map(s=>`<li>⏳ ${esc(s)}</li>`).join("")||"<li>🎉 全部完成，已去娱乐区</li>"}</ul>${entry.link?`<a target="_blank" rel="noopener" href="${esc(entry.link)}">🔗 打开已发布链接</a>`:""}`;
- $("jr-panel").style.display="block";show();
+ $("jr-panel").style.display="block";
+ applyMode();$("jr-panel").style.display="block";
 }
 function show(){
  const el=$("jack-room");el.style.display="block";
@@ -6057,29 +6090,46 @@ function show(){
 }
 function resize(){if(renderer){renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));if(camera){const asp=innerWidth/innerHeight,vs=innerWidth<820?17:14.6;camera.left=-vs*asp/2;camera.right=vs*asp/2;camera.top=vs/2;camera.bottom=-vs/2;camera.updateProjectionMatrix()}}}
 addEventListener("resize",resize);
-function closeRoom(){$("jack-room").style.display="none";cancelAnimationFrame(raf);level=null;history.replaceState(null,""," ")}
+function closeRoom(){$("jack-room").style.display="none";cancelAnimationFrame(raf);level=null;curDept=null;curPerson=null;history.replaceState(null,""," ");document.querySelectorAll(".pin.jr-dim").forEach(p=>p.classList.remove("jr-dim"));applyMode()}
 $("jr-back").onclick=()=>{if(level==="person"&&curDept)openRoom(curDept);else closeRoom()};
 addEventListener("keydown",e=>{if(e.key==="Escape"&&level)$("jr-back").click()});
-// 首页：点部门卡 / 点房子里的人名标签 → 进内部房间（捕获阶段，拦掉旧弹窗）
-document.addEventListener("click",async e=>{
+
+// 点部门卡 / 负责人标签 / 小人(.face/.hot) → 进部门办公室；捕获阶段先拦，禁用旧菜单/详情弹窗
+async function handleEnter(e){
  const deptEl=e.target.closest&&e.target.closest(".dept");
  const nameEl=e.target.closest&&e.target.closest(".name");
- if(!deptEl&&!nameEl)return;
- if(!ledger)await load();if(!ledger)return;
+ const faceEl=e.target.closest&&e.target.closest(".face,.hot");
+ const pinEl=e.target.closest&&e.target.closest(".pin");
+ if(!deptEl&&!nameEl&&!faceEl)return;
  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
- if(deptEl){const d=DEPTS.find(x=>deptEl.textContent.includes(x.name));if(d)openRoom(d);return}
- if(nameEl.dataset.dept){const d=DEPTS.find(x=>x.name===nameEl.dataset.dept);if(d)openRoom(d);return}
- const id=Object.keys(NAMES).find(k=>nameEl.textContent.includes(NAMES[k]));
- if(id){const d=DEPTS.find(x=>x.members.includes(id));const en=ledger.entries.find(x=>x.project===id);if(d&&en)openPerson(en,d)}
+ const det=document.getElementById("jack-detail");if(det)det.style.display="none";
+ if(!ledger)await load();if(!ledger)return;
+ if(deptEl&&!pinEl){const d=DEPTS.find(x=>(deptEl.dataset.dept||deptEl.textContent).includes(x.name));if(d)openRoom(d);return}
+ // 小人/标签：先认人
+ let id=null;
+ if(nameEl&&nameEl.dataset.project)id=nameEl.dataset.project;
+ if(!id&&pinEl)id=pinProject(pinEl);
+ if(!id&&nameEl)id=Object.keys(NAMES).find(k=>nameEl.textContent.includes(NAMES[k]));
+ const deptName=(nameEl&&nameEl.dataset.dept)||null;
+ if(level==="room"&&curDept&&id&&curDept.members.includes(id)){
+   const en=ledger.entries.find(x=>x.project===id);if(en){openPerson(en,curDept);return}
+ }
+ if(deptName){const d=DEPTS.find(x=>x.name===deptName);if(d){openRoom(d);return}}
+ if(id){const d=DEPTS.find(x=>x.members.includes(id));if(d){openRoom(d);return}}
+}
+document.addEventListener("click",handleEnter,true);
+document.addEventListener("pointerdown",e=>{
+ const t=e.target.closest&&e.target.closest(".face,.hot,.name,.dept");
+ if(t){const det=document.getElementById("jack-detail");if(det)det.style.display="none"}
 },true);
 
 // 首页只看4位部门负责人：其余人名标签隐藏，负责人标签点进办公室
 const HEADS={"711发布":"711部门","邮件推广":"TDAC宣传部门","物流主页":"Facebook部门","认知文章":"增长学习"};
-setInterval(()=>{document.querySelectorAll(".name").forEach(el=>{
+setInterval(()=>{if(level)return;document.querySelectorAll(".name").forEach(el=>{const pin=el.closest(".pin");if(pin)pinProject(pin);if(el.dataset.head){el.classList.remove("jr-hide");return}
  const t=el.textContent;const rep=Object.keys(HEADS).find(k=>t.includes(k));
  if(!rep){el.classList.add("jr-hide");return}
  el.classList.remove("jr-hide");el.dataset.dept=HEADS[rep];
- if(!el.dataset.head){el.dataset.head=1;const d=DEPTS.find(x=>x.name===HEADS[rep]);
+ if(!el.dataset.head){el.dataset.head=1;delete el.dataset.jrLabel;const d=DEPTS.find(x=>x.name===HEADS[rep]);
   let dn=0,tt=0;if(ledger&&d)d.members.forEach(id=>{const e=ledger.entries.find(x=>x.project===id);if(e){dn+=(e.done||[]).length;tt+=(e.done||[]).length+(e.todo||[]).length}});
   el.innerHTML=`<i style="background:${d?d.color:"#64748b"}"></i>${HEADS[rep]}负责人<span class="prog">${dn}/${tt}</span>`;}
 })},600);
