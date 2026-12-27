@@ -5843,6 +5843,7 @@ load(); setInterval(load,60000);
 .name i{width:5px!important;height:5px!important}
 .name .prog{padding:0 4px!important;font-size:9px!important;margin-left:1px!important}
 .say{font-size:11px!important}
+.dept .dm{display:none!important}.name.jr-hide{display:none!important}
 #jack-room{position:fixed;inset:0;z-index:90;display:none;background:linear-gradient(180deg,#bcd8ea,#e8f1f6 55%,#dfe9ee);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
 #jack-room canvas{display:block}
 #jr-top{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
@@ -5864,7 +5865,7 @@ load(); setInterval(load,60000);
 @media(max-width:820px){#jr-panel{top:auto;bottom:56px;right:8px;left:8px;width:auto;max-height:42%}}
 </style>
 <div id="jack-room">
- <div id="jr-top"><div id="jr-crumb">大厅</div><button id="jr-back">← 返回两层楼大厅</button></div>
+ <div id="jr-top"><div id="jr-crumb">两层楼</div><button id="jr-back">← 返回两层楼</button></div>
  <div id="jr-labels"></div><div id="jr-panel"></div>
  <div id="jr-hint">点负责人进他的工作间 · 工作中坐工位 · 完成去娱乐区沙发 · 卡住红色举手</div>
 </div>
@@ -5931,7 +5932,7 @@ function board(p,x,y,z,w,h,title,lines,color){const t=tex(640,400,(g,W,H)=>{g.fi
  box(p,w+.1,h+.1,.05,0x8a5a3b,x,y,z-.04);return m}
 function shell(dept,title){
  scene=new THREE.Scene();scene.background=new THREE.Color(0xcfe3ef);scene.fog=new THREE.Fog(0xcfe3ef,34,60);
- const asp=innerWidth/innerHeight,vs=innerWidth<820?16:13.2;camera=new THREE.OrthographicCamera(-vs*asp/2,vs*asp/2,vs/2,-vs/2,.1,100);camera.position.set(16,14.5,16);camera.lookAt(0,2.4,0);
+ const asp=innerWidth/innerHeight,vs=innerWidth<820?17:14.6;camera=new THREE.OrthographicCamera(-vs*asp/2,vs*asp/2,vs/2,-vs/2,.1,100);camera.position.set(16,14.5,16);camera.lookAt(0,2.4,0);
  scene.add(new THREE.HemisphereLight(0xffffff,0x8a6a4f,.95));
  const sun=new THREE.DirectionalLight(0xffe3b3,1.6);sun.position.set(8,14,9);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
  [[-4,5.6,2],[4,5.6,2],[-4,2.4,2],[4,2.4,2]].forEach(p=>{const l=new THREE.PointLight(0xffc37a,.55,9);l.position.set(...p);scene.add(l)});
@@ -5971,6 +5972,18 @@ function shell(dept,title){
  for(let r=0;r<3;r++)for(let i=0;i<7;i++)box(root,.2,.42,.26,[0xef4444,0x3b82f6,0x22c55e,0xf59e0b,0x8b5cf6][(r+i)%5],4.85+i*.26,4.05+r*.48,-2.72);
  // snowy pines outside edges
  [[-9.5,3],[9.5,2.5],[-9,-2],[9.2,-3]].forEach(([x,z])=>{cyl(root,.16,.22,1.1,0x6b4423,x,.5,z);[1.15,.88,.6].forEach((r,i)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.02,r,1.7,18),mat(0x2e6b4f));c.position.set(x,1.5+i*.85,z);c.castShadow=true;root.add(c);sph(root,r*.55,0xffffff,x,2.05+i*.85,z,.45)})});
+
+ // --- 原两层楼同款密度补满：雪地街道/满屋家具/两层工位 ---
+ box(root,34,.1,10,0xe8eef2,0,-.02,8.5); box(root,34,.12,3.2,0x9aa3ab,0,0,13.5);
+ for(let i=-6;i<7;i++)box(root,1.1,.03,.18,0xffffff,i*2.6,.08,13.5);
+ [[-11,6],[11,6],[-11,0],[11,0],[-10,-5],[10,-5]].forEach(([x,z])=>{cyl(root,.18,.24,1.2,0x6b4423,x,.6,z);[1.5,1.15,.78].forEach((r,i)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.02,r,2,18),mat(0x2e6b4f));c.position.set(x,1.8+i*1,z);c.castShadow=true;root.add(c);sph(root,r*.62,0xffffff,x,2.5+i,z,.45)})});
+ for(let i=0;i<14;i++){sph(root,.55,0xffffff,-11+i*1.7,.25,6.8,.75);sph(root,.5,0xf4f8fa,-11+i*1.7,.22,-6.2,.75)}
+ // extra desks both floors (empty workstations fill house like original)
+ [[-5.6,3.71,-1.2],[-3.2,3.71,-1.2],[-.8,3.71,-1.2],[1.8,3.71,-1.2],[-5.6,0,1.6],[-3.2,0,1.6],[-.8,0,1.6]].forEach(([x,y,z],i)=>desk(root,x,y,z,0,[0x7dd3fc,0xfda4af,0x86efac,0xfcd34d][i%4]));
+ sofa(root,5.4,3.71,-1.6,0,0xa85b2a); box(root,3.6,.05,2.4,0xf3e5cf,5.4,3.9,.2);
+ box(root,3.2,.12,1.3,0x9a6a44,4.2,.8,2.9); for(let i=0;i<4;i++){box(root,.55,.08,.5,0x334155,3.1+i*.75,.5,2.15);box(root,.55,.08,.5,0x334155,3.1+i*.75,.5,3.65)}
+ box(root,.9,1.7,.6,0x1f2937,6.6,.85,-2.6); box(root,.7,.8,.05,new THREE.MeshStandardMaterial({color:0x38bdf8,emissive:0x0284c7,emissiveIntensity:.8}),6.6,1.15,-2.28);
+ plant(root,-6.8,0,-2.6,1.2);plant(root,2.4,3.71,.3,1);plant(root,-1.8,0,3.2,1);
  return root;
 }
 function addLabel(obj,entry,dept,yOff=1.95){
@@ -5999,8 +6012,8 @@ function openRoom(dept){
    }
  });
  board(root,-6.1,4.85,-.6,2.9,1.85,dept.name,members.map(e=>`${e.status==="done"?"✓":"○"} ${NAMES[e.project]} ${(e.done||[]).length}/${(e.done||[]).length+(e.todo||[]).length}`),dept.color);
- $("jr-crumb").textContent="🏠 两层楼大厅 → 🚪 "+dept.name+" 房间";
- $("jr-back").textContent="← 返回两层楼大厅";
+ $("jr-crumb").textContent="🏠 两层楼 → 🚪 "+dept.name+" 房间";
+ $("jr-back").textContent="← 返回两层楼";
  $("jr-hint").textContent="点负责人进他的工作间 · 工作中坐工位 · 完成去右下娱乐区沙发 · 卡住红色举手";
  $("jr-panel").style.display="none";show();
  location.hash=dept.name;
@@ -6016,7 +6029,7 @@ function openPerson(entry,dept){
  board(root,-5.2,1.75,.2,4.2,2.6,NAMES[entry.project]+" 今日任务",lines.length?lines:["○ 暂无"],dept.color);
  board(root,3.6,5.35,-2.2,3.6,2.1,dept.name,[`○ 当前：${entry.title||""}`],dept.color);
  plant(root,2.6,3.71,-.2,1.1);
- $("jr-crumb").textContent="🏠 大厅 → 🚪 "+dept.name+" → 👤 "+NAMES[entry.project]+" 工作间";
+ $("jr-crumb").textContent="🏠 两层楼 → 🚪 "+dept.name+" → 👤 "+NAMES[entry.project]+" 工作间";
  $("jr-back").textContent="← 返回"+dept.name+"房间";
  $("jr-hint").textContent="右侧是今日总任务 / 已完成 / 剩余，点返回回部门房间";
  const dn=(entry.done||[]).length,todo=(entry.todo||[]).length,t=dn+todo,[st,sc]=ST[entry.status]||[entry.status,"#64748b"];
@@ -6043,7 +6056,7 @@ function show(){
  };
  tick(performance.now());
 }
-function resize(){if(renderer){renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));if(camera){const asp=innerWidth/innerHeight,vs=innerWidth<820?16:13.2;camera.left=-vs*asp/2;camera.right=vs*asp/2;camera.top=vs/2;camera.bottom=-vs/2;camera.updateProjectionMatrix()}}}
+function resize(){if(renderer){renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));if(camera){const asp=innerWidth/innerHeight,vs=innerWidth<820?17:14.6;camera.left=-vs*asp/2;camera.right=vs*asp/2;camera.top=vs/2;camera.bottom=-vs/2;camera.updateProjectionMatrix()}}}
 addEventListener("resize",resize);
 function closeRoom(){$("jack-room").style.display="none";cancelAnimationFrame(raf);level=null;history.replaceState(null,""," ")}
 $("jr-back").onclick=()=>{if(level==="person"&&curDept)openRoom(curDept);else closeRoom()};
@@ -6056,10 +6069,22 @@ document.addEventListener("click",async e=>{
  if(!ledger)await load();if(!ledger)return;
  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
  if(deptEl){const d=DEPTS.find(x=>deptEl.textContent.includes(x.name));if(d)openRoom(d);return}
+ if(nameEl.dataset.dept){const d=DEPTS.find(x=>x.name===nameEl.dataset.dept);if(d)openRoom(d);return}
  const id=Object.keys(NAMES).find(k=>nameEl.textContent.includes(NAMES[k]));
  if(id){const d=DEPTS.find(x=>x.members.includes(id));const en=ledger.entries.find(x=>x.project===id);if(d&&en)openPerson(en,d)}
 },true);
-const h3=document.querySelector("#jack-depts h3");if(h3)h3.textContent="🏢 部门（点部门进房间 · 点人名进工作间）";
+
+// 首页只看4位部门负责人：其余人名标签隐藏，负责人标签点进办公室
+const HEADS={"711发布":"711部门","邮件推广":"TDAC宣传部门","物流主页":"Facebook部门","认知文章":"增长学习"};
+setInterval(()=>{document.querySelectorAll(".name").forEach(el=>{
+ const t=el.textContent;const rep=Object.keys(HEADS).find(k=>t.includes(k));
+ if(!rep){el.classList.add("jr-hide");return}
+ el.classList.remove("jr-hide");el.dataset.dept=HEADS[rep];
+ if(!el.dataset.head){el.dataset.head=1;const d=DEPTS.find(x=>x.name===HEADS[rep]);
+  let dn=0,tt=0;if(ledger&&d)d.members.forEach(id=>{const e=ledger.entries.find(x=>x.project===id);if(e){dn+=(e.done||[]).length;tt+=(e.done||[]).length+(e.todo||[]).length}});
+  el.innerHTML=`<i style="background:${d?d.color:"#64748b"}"></i>${HEADS[rep]}负责人<span class="prog">${dn}/${tt}</span>`;}
+})},600);
+const h3=document.querySelector("#jack-depts h3");if(h3)h3.textContent="🏢 部门负责人（点负责人进办公室）";
 window.__jackRoom={openRoom,openPerson,closeRoom,DEPTS};
 (async()=>{const h=decodeURIComponent(location.hash.slice(1));if(!h)return;await load();const d=DEPTS.find(x=>x.name===h);if(d)openRoom(d);const pid=Object.keys(NAMES).find(k=>NAMES[k]===h);if(pid){const dd=DEPTS.find(x=>x.members.includes(pid));const en=ledger&&ledger.entries.find(x=>x.project===pid);if(dd&&en)openPerson(en,dd)}})();
 </script>
