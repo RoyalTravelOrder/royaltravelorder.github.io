@@ -1,8 +1,47 @@
 {
   "date": "2026-12-27",
+  "departments": [
+    {
+      "id": "711-dept",
+      "name": "711部门",
+      "members": [
+        "711"
+      ]
+    },
+    {
+      "id": "tdac-dept",
+      "name": "TDAC宣传部门",
+      "members": [
+        "tdac-page",
+        "tdac-groups",
+        "email"
+      ]
+    },
+    {
+      "id": "facebook-dept",
+      "name": "Facebook部门",
+      "members": [
+        "logistics",
+        "tourism",
+        "phuket",
+        "goods",
+        "xiang"
+      ]
+    },
+    {
+      "id": "growth-dept",
+      "name": "增长学习",
+      "members": [
+        "ai",
+        "cognition"
+      ]
+    }
+  ],
   "entries": [
     {
       "project": "711",
+      "dept": "711部门",
+      "name": "711发布",
       "status": "running",
       "done": [
         "06:00 早篇坚果零食已发"
@@ -15,24 +54,40 @@
         "22:00 汇报"
       ],
       "link": "",
-      "title": "11:00 午篇唇釉小样（超时无记录）"
+      "title": "11:00 午篇超时无记录"
     },
     {
-      "project": "tdac",
+      "project": "tdac-page",
+      "dept": "TDAC宣传部门",
+      "name": "主页五语",
       "status": "blocked",
       "done": [],
       "todo": [
-        "09:46 五语帖待复核",
-        "11:45 群轮（卡45群文件）",
-        "19:45 群轮",
-        "23:24 群轮",
+        "09:46 主页五语帖待复核",
+        "同步中文/英文旅游主页",
         "22:00 汇报"
       ],
       "link": "",
       "title": "09:46 五语帖待复核"
     },
     {
+      "project": "tdac-groups",
+      "dept": "TDAC宣传部门",
+      "name": "群组分享",
+      "status": "blocked",
+      "done": [],
+      "todo": [
+        "11:45 群轮（卡45群文件未落盘）",
+        "19:45 群轮",
+        "23:24 群轮"
+      ],
+      "link": "",
+      "title": "11:45 群轮卡住"
+    },
+    {
       "project": "email",
+      "dept": "TDAC宣传部门",
+      "name": "邮件推广",
       "status": "running",
       "done": [
         "新版带横幅53封排满",
@@ -44,10 +99,12 @@
         "逾期跟进"
       ],
       "link": "",
-      "title": "定时42封待复核送达"
+      "title": "定时42封待复核"
     },
     {
       "project": "logistics",
+      "dept": "Facebook部门",
+      "name": "物流主页",
       "status": "running",
       "done": [
         "主页已发",
@@ -60,23 +117,27 @@
         "22:00 汇报"
       ],
       "link": "https://facebook.com/61576232865352/posts/pfbid02gywRdwQqPWWiqV8syKkZvZNbakWPKcQLfQhLFaUGTbbWtqmMeZzaCJGwLeUJ7qbl/",
-      "title": "Reel/快拍选音乐"
+      "title": "群8班进行中"
     },
     {
       "project": "tourism",
+      "dept": "Facebook部门",
+      "name": "旅游主页",
       "status": "blocked",
       "done": [],
       "todo": [
-        "10:30 四处同步（超时无记录）",
-        "15:00 四处同步",
-        "19:30 四处同步",
+        "10:30 四资产同步（超时无记录）",
+        "15:00 四资产同步",
+        "19:30 四资产同步",
         "22:00 汇报"
       ],
       "link": "",
-      "title": "10:30 四处同步（超时无记录）"
+      "title": "10:30 超时无记录"
     },
     {
       "project": "phuket",
+      "dept": "Facebook部门",
+      "name": "普吉指南",
       "status": "blocked",
       "done": [],
       "todo": [
@@ -88,10 +149,12 @@
         "19:30 晚间"
       ],
       "link": "",
-      "title": "09:46 新闻（无记录）"
+      "title": "上午3班无记录"
     },
     {
       "project": "goods",
+      "dept": "Facebook部门",
+      "name": "泰国好物",
       "status": "blocked",
       "done": [],
       "todo": [
@@ -100,10 +163,12 @@
         "晚篇同步"
       ],
       "link": "",
-      "title": "早篇同步（中断）"
+      "title": "早篇同步中断"
     },
     {
       "project": "xiang",
+      "dept": "Facebook部门",
+      "name": "想去玩",
       "status": "idle",
       "done": [],
       "todo": [
@@ -111,27 +176,31 @@
         "20:30 攻略帖"
       ],
       "link": "",
-      "title": "12:30 国家帖待复核"
+      "title": "12:30 待复核"
     },
     {
       "project": "ai",
+      "dept": "增长学习",
+      "name": "AI扫描",
       "status": "paused",
       "done": [],
       "todo": [
         "10:21 今日扫描（记0，等重开）"
       ],
       "link": "",
-      "title": "10:21 今日扫描（记0，等重开）"
+      "title": "今日记0等重开"
     },
     {
       "project": "cognition",
+      "dept": "增长学习",
+      "name": "认知文章",
       "status": "done",
       "done": [
         "09:28 认知文章待复核"
       ],
       "todo": [],
       "link": "",
-      "title": "09:28 认知文章待复核"
+      "title": "已完成·娱乐区"
     }
   ]
 }
