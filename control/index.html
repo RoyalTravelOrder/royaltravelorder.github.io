@@ -5873,6 +5873,16 @@ load(); setInterval(load,60000);
 .pin.jr-dim{opacity:.12!important;filter:grayscale(.7)}
 .pin.jr-dim .name{display:none!important}
 
+#jr-dept{position:fixed;inset:0;z-index:70;display:none;background:rgba(15,23,42,.18);backdrop-filter:blur(2px) saturate(1.1);font-family:-apple-system,"PingFang SC",sans-serif}
+#jr-dept .jr-dept-head{position:absolute;top:70px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.92);color:#fff;border-radius:999px;padding:10px 22px;font-size:18px;font-weight:800;box-shadow:0 12px 34px rgba(0,0,0,.35);white-space:nowrap}
+#jr-dept .jr-desks{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);display:flex;gap:14px;flex-wrap:wrap;justify-content:center;max-width:94vw}
+.jr-desk{background:rgba(255,255,255,.96);border:3px solid var(--c);border-radius:18px;padding:14px 18px;min-width:170px;text-align:center;cursor:pointer;box-shadow:0 16px 40px rgba(15,23,42,.35)}
+.jr-desk:hover{transform:translateY(-3px)}
+.jr-desk .av{font-size:38px}.jr-desk b{display:block;font-size:17px;color:#0f172a;margin:4px 0}
+.jr-desk span{font-size:13px;color:#475569}.jr-desk .bar{height:8px;background:#e2e8f0;border-radius:99px;margin-top:9px;overflow:hidden}.jr-desk .bar i{display:block;height:100%;background:var(--c)}
+.jr-desk.blocked{border-color:#ef4444;background:#fff1f2}
+
+
 </style>
 <div id="jack-room">
  <div id="jr-top"><div id="jr-crumb">两层楼</div><button id="jr-back">← 返回两层楼</button></div>
@@ -6054,11 +6064,11 @@ function openRoom(dept){
  $("jr-back").textContent="← 返回两层楼";
  $("jr-hint").textContent=dept.name+"："+dept.members.map(m=>NAMES[m]).join(" · ")+" —— 点小人/标签看他的今日任务 · 其余部门已淡出";
  $("jr-panel").style.display="none";
- applyMode();
+ applyMode();renderDeptOverlay(dept);
  location.hash=dept.name;
 }
 function openPerson(entry,dept){
- curDept=dept;curPerson=entry;level="person";
+ curDept=dept;curPerson=entry;level="person";hideDeptOverlay();
  $("jack-room").style.display="none";cancelAnimationFrame(raf);
  $("jr-crumb").textContent="🏠 两层楼 → 🚪 "+dept.name+" → 👤 "+NAMES[entry.project]+"负责人";
  $("jr-back").textContent="← 返回"+dept.name+"办公室";
@@ -6090,7 +6100,19 @@ function show(){
 }
 function resize(){if(renderer){renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));if(camera){const asp=innerWidth/innerHeight,vs=innerWidth<820?17:14.6;camera.left=-vs*asp/2;camera.right=vs*asp/2;camera.top=vs/2;camera.bottom=-vs/2;camera.updateProjectionMatrix()}}}
 addEventListener("resize",resize);
-function closeRoom(){$("jack-room").style.display="none";cancelAnimationFrame(raf);level=null;curDept=null;curPerson=null;history.replaceState(null,""," ");document.querySelectorAll(".pin.jr-dim").forEach(p=>p.classList.remove("jr-dim"));applyMode()}
+
+function renderDeptOverlay(dept){
+ let ov=document.getElementById("jr-dept");
+ if(!ov){ov=document.createElement("div");ov.id="jr-dept";document.body.appendChild(ov)}
+ const icons={"711":"🧋","tdac-page":"🌐","tdac-groups":"👥",email:"✉️",logistics:"📦",tourism:"🏖️",phuket:"🌴",goods:"🛍️",xiang:"✈️",ai:"🤖",cognition:"📚"};
+ ov.innerHTML=`<div class="jr-dept-head" style="border:3px solid ${dept.color}">🚪 ${dept.name}办公室 · ${dept.members.length}个工位</div><div class="jr-desks">`+
+ dept.members.map(id=>{const e=ledger.entries.find(x=>x.project===id);const dn=e?(e.done||[]).length:0,t=e?dn+(e.todo||[]).length:0;const st=e?(ST[e.status]||[e.status])[0]:"";
+  return `<div class="jr-desk ${e&&e.status==="blocked"?"blocked":""}" data-p="${id}" style="--c:${dept.color}"><div class="av">${icons[id]||"🧑"}</div><b>${NAMES[id]}工位</b><span>${st} · 完成 ${dn}/${t}</span><div class="bar"><i style="width:${t?Math.round(dn/t*100):0}%"></i></div></div>`}).join("")+"</div>";
+ ov.style.display="block";
+ ov.querySelectorAll(".jr-desk").forEach(el=>el.onclick=()=>{const e=ledger.entries.find(x=>x.project===el.dataset.p);if(e)openPerson(e,dept)});
+}
+function hideDeptOverlay(){const ov=document.getElementById("jr-dept");if(ov)ov.style.display="none"}
+function closeRoom(){hideDeptOverlay();$("jack-room").style.display="none";cancelAnimationFrame(raf);level=null;curDept=null;curPerson=null;history.replaceState(null,""," ");document.querySelectorAll(".pin.jr-dim").forEach(p=>p.classList.remove("jr-dim"));applyMode()}
 $("jr-back").onclick=()=>{if(level==="person"&&curDept)openRoom(curDept);else closeRoom()};
 addEventListener("keydown",e=>{if(e.key==="Escape"&&level)$("jr-back").click()});
 
@@ -6118,6 +6140,8 @@ async function handleEnter(e){
  if(id){const d=DEPTS.find(x=>x.members.includes(id));if(d){openRoom(d);return}}
 }
 document.addEventListener("click",handleEnter,true);
+let __lastEnter=0;
+document.addEventListener("pointerdown",e=>{const now=Date.now();if(now-__lastEnter<400)return;__lastEnter=now;handleEnter(e)},true);
 document.addEventListener("pointerdown",e=>{
  const t=e.target.closest&&e.target.closest(".face,.hot,.name,.dept");
  if(t){const det=document.getElementById("jack-detail");if(det)det.style.display="none"}
