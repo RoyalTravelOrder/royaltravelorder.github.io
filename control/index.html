@@ -5715,5 +5715,113 @@ three/build/three.module.js:
    *)
 */
 </script>
-  <div id="jack-detail" style="display:none;position:fixed;inset:0;background:#000a;z-index:99;padding:18px;overflow:auto"><div style="max-width:680px;margin:5vh auto;background:#16233f;color:#eef3ff;border-radius:18px;padding:20px;line-height:1.7;font-family:sans-serif"><button onclick="document.getElementById('jack-detail').style.display='none'" style="float:right;background:#dc2626;color:#fff;border:0;border-radius:99px;width:34px;height:34px">×</button><div id="jack-detail-body"></div></div></div></body>
+  <div id="jack-detail" style="display:none;position:fixed;inset:0;background:#000a;z-index:99;padding:18px;overflow:auto"><div style="max-width:680px;margin:5vh auto;background:#16233f;color:#eef3ff;border-radius:18px;padding:20px;line-height:1.7;font-family:sans-serif"><button onclick="document.getElementById('jack-detail').style.display='none'" style="float:right;background:#dc2626;color:#fff;border:0;border-radius:99px;width:34px;height:34px">×</button><div id="jack-detail-body"></div></div></div>
+<style id="jack-office-v2">
+/* 工位标签清晰 */
+.name{font-size:12.5px!important;line-height:18px!important;padding:2px 9px 2px 7px!important;background:rgba(255,255,255,.96)!important;color:#1f2937!important;border:1.5px solid var(--dept,#cbd5e1)!important;box-shadow:0 3px 10px rgba(15,23,42,.28)!important;font-weight:750!important}
+.name i{width:8px!important;height:8px!important}
+.name .prog{margin-left:2px;padding:0 6px;border-radius:99px;background:var(--dept,#64748b);color:#fff;font-size:10.5px;font-weight:800}
+.say{font-size:12.5px!important;max-width:220px;white-space:normal;text-align:center;border:1.5px solid #f59e0b}
+h1{font-weight:800}
+#jack-summary{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:20;display:flex;gap:8px;align-items:center;background:rgba(15,23,42,.88);color:#fff;padding:8px 14px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.35);font:600 13px/1.3 -apple-system,"PingFang SC",sans-serif;backdrop-filter:blur(8px);white-space:nowrap}
+#jack-summary b{font-size:15px}.js-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px}
+#jack-depts{position:fixed;left:14px;top:72px;z-index:20;width:196px;background:rgba(255,255,255,.94);border-radius:16px;box-shadow:0 10px 30px rgba(15,23,42,.3);padding:10px;font-family:-apple-system,"PingFang SC",sans-serif;backdrop-filter:blur(8px)}
+#jack-depts h3{margin:2px 4px 8px;font-size:13px;color:#0f172a;letter-spacing:.5px}
+.dept{border-left:5px solid var(--c);background:#f8fafc;border-radius:10px;padding:6px 8px;margin:6px 0;cursor:pointer}
+.dept:hover{background:#eef2ff}
+.dept .dt{display:flex;justify-content:space-between;font-weight:800;font-size:13px;color:#0f172a}
+.dept .dm{font-size:11.5px;color:#475569;margin-top:2px;line-height:1.5}
+.dept .bar{height:6px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:5px}
+.dept .bar i{display:block;height:100%;background:var(--c);border-radius:99px}
+#jack-legend{position:fixed;right:14px;bottom:14px;z-index:20;background:rgba(15,23,42,.85);color:#e2e8f0;border-radius:12px;padding:8px 12px;font:600 12px/1.7 -apple-system,"PingFang SC",sans-serif}
+#jack-detail{background:rgba(2,6,23,.62)!important;backdrop-filter:blur(4px)}
+#jack-detail>div{max-width:720px!important;margin:4vh auto!important;background:linear-gradient(160deg,#1e293b,#0f172a)!important;border:1px solid #334155;border-radius:22px!important;padding:26px 28px!important;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+#jack-detail h2{margin:0 40px 4px 0;font-size:24px;color:#fff}
+#jack-detail h3{margin:18px 0 8px;font-size:15px;color:#e2e8f0}
+#jack-detail p{color:#cbd5e1;margin:6px 0 12px}
+#jack-detail ul{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+#jack-detail li{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:9px 13px;color:#f1f5f9;font-size:14.5px}
+#jack-detail a{display:inline-block;margin-top:16px;background:#2563eb;color:#fff!important;text-decoration:none;font-weight:700;padding:10px 18px;border-radius:99px}
+#jack-detail a:hover{background:#1d4ed8}
+.jd-chip{display:inline-block;padding:3px 11px;border-radius:99px;font-size:12px;font-weight:800;color:#fff;margin-bottom:8px}
+.jd-stats{display:flex;gap:10px;margin:12px 0}
+.jd-stat{flex:1;background:rgba(255,255,255,.07);border-radius:14px;padding:10px;text-align:center;color:#cbd5e1;font-size:12px}
+.jd-stat b{display:block;font-size:22px;color:#fff}
+@media(max-width:820px){#jack-depts{display:none}#jack-summary{top:60px;font-size:11.5px;padding:6px 10px;max-width:96vw;overflow:auto}#jack-legend{display:none}.name{font-size:11px!important}}
+</style>
+<div id="jack-summary">加载中…</div>
+<div id="jack-depts"><h3>🏢 部门分区</h3><div id="jack-dept-list"></div></div>
+<div id="jack-legend"><span class="js-dot" style="background:#22c55e"></span>工作中/完成<br><span class="js-dot" style="background:#ef4444"></span>卡住·等处理<br><span class="js-dot" style="background:#f59e0b"></span>待复核/暂停</div>
+<script id="jack-office-v2-js">
+(function(){
+const DEPTS=[
+ {name:"Facebook部门",color:"#1877f2",members:["goods","xiang","phuket"]},
+ {name:"TDAC部门",color:"#7c3aed",members:["tdac","email"]},
+ {name:"物流部门",color:"#ea580c",members:["logistics"]},
+ {name:"旅游部门",color:"#0891b2",members:["tourism"]},
+ {name:"好物部门",color:"#16a34a",members:["711"]},
+ {name:"增长学习",color:"#db2777",members:["ai","cognition"]}];
+const NAMES={"711":"711好物",tdac:"TDAC宣传",email:"TDAC邮件",logistics:"泰中物流",tourism:"旅游四资产",phuket:"普吉指南",goods:"泰国好物",xiang:"想去玩",ai:"AI扫描",cognition:"认知文章"};
+const STATUS={running:["工作中","#22c55e"],blocked:["卡住·等处理","#ef4444"],idle:["空闲/待复核","#f59e0b"],paused:["已暂停","#f59e0b"],done:["刚完成","#22c55e"]};
+let ledger=null;
+const deptOf=id=>DEPTS.find(d=>d.members.includes(id));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function showDetail(e){
+ const d=deptOf(e.project),[st,sc]=STATUS[e.status]||[e.status,"#64748b"];
+ const done=e.done||[],todo=e.todo||[],total=done.length+todo.length,pct=total?Math.round(done.length/total*100):0;
+ document.getElementById("jack-detail-body").innerHTML=
+  `<span class="jd-chip" style="background:${d?d.color:"#64748b"}">${d?d.name:""}</span> <span class="jd-chip" style="background:${sc}">${st}</span>`+
+  `<h2>${NAMES[e.project]||e.project}负责人</h2><p>当前：${esc(e.title||"")}</p>`+
+  `<div class="jd-stats"><div class="jd-stat"><b>${total}</b>今日总任务</div><div class="jd-stat"><b style="color:#4ade80">${done.length}</b>✅已完成</div><div class="jd-stat"><b style="color:#fbbf24">${todo.length}</b>⏳剩余</div><div class="jd-stat"><b>${pct}%</b>进度</div></div>`+
+  `<div style="height:12px;background:#1e293b;border:1px solid #334155;border-radius:99px;overflow:hidden"><i style="display:block;height:100%;background:linear-gradient(90deg,#22c55e,#4ade80);width:${pct}%"></i></div>`+
+  `<h3>✅ 已完成（${done.length}）</h3><ul>${done.map(s=>`<li>✅ ${esc(s)}</li>`).join("")||"<li>暂无</li>"}</ul>`+
+  `<h3>⏳ 剩余（${todo.length}）</h3><ul>${todo.map(s=>`<li>⏳ ${esc(s)}</li>`).join("")||"<li>🎉 全部完成</li>"}</ul>`+
+  (e.link?`<a target="_blank" rel="noopener" href="${esc(e.link)}">🔗 打开已发布链接</a>`:"");
+ document.getElementById("jack-detail").style.display="block";
+}
+function annotate(){
+ if(!ledger)return;
+ document.querySelectorAll(".name").forEach(el=>{
+  if(el.dataset.jack)return;
+  const txt=el.textContent;
+  const id=Object.keys(NAMES).find(k=>txt.includes(NAMES[k]));
+  if(!id)return;
+  const e=ledger.entries.find(x=>x.project===id); if(!e)return;
+  const d=deptOf(id); el.style.setProperty("--dept",d?d.color:"#64748b");
+  const total=(e.done||[]).length+(e.todo||[]).length;
+  const b=document.createElement("span");b.className="prog";b.textContent=(e.done||[]).length+"/"+total;
+  el.appendChild(b); el.dataset.jack="1"; el.title=(d?d.name+" · ":"")+NAMES[id];
+ });
+}
+function render(){
+ if(!ledger)return;
+ const es=ledger.entries;
+ const total=es.reduce((a,e)=>a+(e.done||[]).length+(e.todo||[]).length,0);
+ const done=es.reduce((a,e)=>a+(e.done||[]).length,0);
+ const blocked=es.filter(e=>e.status==="blocked").length;
+ document.getElementById("jack-summary").innerHTML=`🏢 <b>Jack Office</b> ${ledger.date||""} · 今日总任务 <b>${total}</b> · <span style="color:#4ade80">✅完成 ${done}</span> · <span style="color:#fbbf24">⏳剩余 ${total-done}</span> · <span style="color:#f87171">🔴卡住 ${blocked}人</span>`;
+ document.getElementById("jack-dept-list").innerHTML=DEPTS.map(d=>{
+  const ms=d.members.map(id=>es.find(e=>e.project===id)).filter(Boolean);
+  const t=ms.reduce((a,e)=>a+(e.done||[]).length+(e.todo||[]).length,0);
+  const dn=ms.reduce((a,e)=>a+(e.done||[]).length,0);
+  return `<div class="dept" style="--c:${d.color}" data-dept="${d.name}"><div class="dt"><span>${d.name}</span><span>${dn}/${t}</span></div><div class="dm">${ms.map(e=>{const[st,sc]=STATUS[e.status]||["","#999"];return `<span class="js-dot" style="background:${sc}"></span>${NAMES[e.project]} ${st}`}).join("<br>")}</div><div class="bar"><i style="width:${t?Math.round(dn/t*100):0}%"></i></div></div>`;
+ }).join("");
+ document.querySelectorAll(".dept").forEach(el=>el.onclick=()=>{
+  const d=DEPTS.find(x=>x.name===el.dataset.dept);
+  const first=d.members.map(id=>es.find(e=>e.project===id)).find(e=>e&&e.status==="blocked")||es.find(e=>e.project===d.members[0]);
+  if(first)showDetail(first);
+ });
+ annotate();
+}
+async function load(){
+ try{const r=await fetch("ledger.json?t="+Date.now()); if(r.ok){ledger=await r.json(); render();}}catch(e){}
+}
+const h1=document.querySelector("h1"); if(h1)h1.childNodes.forEach(n=>{if(n.nodeType===3&&n.textContent.includes("Oil Office"))n.textContent="Jack Office"});
+document.getElementById("jack-detail").addEventListener("click",e=>{if(e.target.id==="jack-detail")e.target.style.display="none"});
+addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("jack-detail").style.display="none"});
+new MutationObserver(()=>annotate()).observe(document.getElementById("pins"),{childList:true,subtree:true});
+load(); setInterval(load,60000);
+})();
+</script>
+</body>
 </html>
