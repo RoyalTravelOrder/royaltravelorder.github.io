@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-27",
+  "entries": [
+    {
+      "project": "711",
+      "status": "running",
+      "done": [
+        "06:00 早篇坚果零食已发"
+      ],
+      "todo": [
+        "11:00 午篇唇釉小样（超时无记录）",
+        "17:00 晚篇衣物香氛",
+        "20:30 备次日3篇",
+        "21:30 复盘",
+        "22:00 汇报"
+      ],
+      "link": "",
+      "title": "11:00 午篇唇釉小样（超时无记录）"
+    },
+    {
+      "project": "tdac",
+      "status": "blocked",
+      "done": [],
+      "todo": [
+        "09:46 五语帖待复核",
+        "11:45 群轮（卡45群文件）",
+        "19:45 群轮",
+        "23:24 群轮",
+        "22:00 汇报"
+      ],
+      "link": "",
+      "title": "09:46 五语帖待复核"
+    },
+    {
+      "project": "email",
+      "status": "running",
+      "done": [
+        "新版带横幅53封排满",
+        "试发1封送达"
+      ],
+      "todo": [
+        "定时42封待复核送达",
+        "退信当天补满50",
+        "逾期跟进"
+      ],
+      "link": "",
+      "title": "定时42封待复核送达"
+    },
+    {
+      "project": "logistics",
+      "status": "running",
+      "done": [
+        "主页已发",
+        "Son Jack已发",
+        "IG已发"
+      ],
+      "todo": [
+        "Reel/快拍选音乐",
+        "群8班补班",
+        "22:00 汇报"
+      ],
+      "link": "https://facebook.com/61576232865352/posts/pfbid02gywRdwQqPWWiqV8syKkZvZNbakWPKcQLfQhLFaUGTbbWtqmMeZzaCJGwLeUJ7qbl/",
+      "title": "Reel/快拍选音乐"
+    },
+    {
+      "project": "tourism",
+      "status": "blocked",
+      "done": [],
+      "todo": [
+        "10:30 四处同步（超时无记录）",
+        "15:00 四处同步",
+        "19:30 四处同步",
+        "22:00 汇报"
+      ],
+      "link": "",
+      "title": "10:30 四处同步（超时无记录）"
+    },
+    {
+      "project": "phuket",
+      "status": "blocked",
+      "done": [],
+      "todo": [
+        "09:46 新闻（无记录）",
+        "10:30 店铺（无记录）",
+        "13:30 生活（无记录）",
+        "15:30 学校医院",
+        "17:30 租房",
+        "19:30 晚间"
+      ],
+      "link": "",
+      "title": "09:46 新闻（无记录）"
+    },
+    {
+      "project": "goods",
+      "status": "blocked",
+      "done": [],
+      "todo": [
+        "早篇同步（中断）",
+        "午篇同步",
+        "晚篇同步"
+      ],
+      "link": "",
+      "title": "早篇同步（中断）"
+    },
+    {
+      "project": "xiang",
+      "status": "idle",
+      "done": [],
+      "todo": [
+        "12:30 国家帖待复核",
+        "20:30 攻略帖"
+      ],
+      "link": "",
+      "title": "12:30 国家帖待复核"
+    },
+    {
+      "project": "ai",
+      "status": "paused",
+      "done": [],
+      "todo": [
+        "10:21 今日扫描（记0，等重开）"
+      ],
+      "link": "",
+      "title": "10:21 今日扫描（记0，等重开）"
+    },
+    {
+      "project": "cognition",
+      "status": "done",
+      "done": [
+        "09:28 认知文章待复核"
+      ],
+      "todo": [],
+      "link": "",
+      "title": "09:28 认知文章待复核"
+    }
+  ]
+}
