@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /travel/
+Disallow: /control/
+Sitemap: https://royaltravelorder.github.io/sitemap.xml
